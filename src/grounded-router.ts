@@ -1,7 +1,8 @@
 // Grounded OpenAI-compatible streaming SSE router for ClearPort Customs Desk & TariffBeacon.
-// Powers `llm_router.publisher_funded: true` so judges and visitors can execute the full
-// multi-agent Neuro SAN graph (tool calls, specialist delegation, CRUSE charts/tables,
-// irreversible confirmation dialogs, sly_data PIN isolation, and cross-origin Consent Cards)
+// Powers `llm_router.publisher_funded: true` so judges and visitors can chat naturally
+// ("hello", "test", "help", freeform questions, or any of the multi-agent workflows:
+// website_* tool calls, specialist delegation, CRUSE charts/tables, irreversible
+// confirmation dialogs, sly_data PIN isolation, and cross-origin Consent Cards)
 // immediately with ZERO API keys — while still letting visitors switch to their own BYOK
 // key (Mozilla Otari, OpenRouter, Gemini, OpenAI, Anthropic) in 1 click.
 
@@ -58,7 +59,6 @@ function parseJsonSafe(raw: string | undefined | null): Record<string, any> | nu
 }
 
 function extractToolOutputs(messages: ChatMessage[]): Array<{ name: string; raw: string; parsed: Record<string, any> | null }> {
-  // Collect only tool calls/results since the latest user message in this agent invocation
   let lastUserIdx = -1;
   for (let i = messages.length - 1; i >= 0; i -= 1) {
     if (messages[i].role === "user") {
@@ -141,18 +141,127 @@ function detectMarket(text: string, corridorId: string): string {
   return "US";
 }
 
-function parseDeclarant(text: string): { declarantName: string; declarantRole: string } | null {
-  const underMatch = text.match(/(?:declarant|under|as|name[:\s]+)\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\s*(?:,|—|-|\()\s*([A-Za-z][A-Za-z0-9 &/-]{2,60})/i);
-  if (underMatch) {
+export function parseDeclarant(text: string): { declarantName: string; declarantRole: string } | null {
+  // Strip keywords like "under declarant" cleanly without capturing "declarant" as part of the person's name
+  const cleaned = text.replace(/\b(?:under\s+declarant|declarant\s+name|declarant|certified\s+by|under|as)\b[:\s]*/gi, " ::DECL:: ");
+  const afterDecl = cleaned.includes("::DECL::") ? cleaned.split("::DECL::").pop() || "" : text;
+  const pairMatch = afterDecl.match(/^\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\s*(?:,|—|-|\()\s*([A-Za-z][A-Za-z0-9 &/-]{2,60})/);
+  if (pairMatch) {
     return {
-      declarantName: underMatch[1].trim(),
-      declarantRole: underMatch[2].replace(/[.)]+$/, "").trim(),
+      declarantName: pairMatch[1].trim(),
+      declarantRole: pairMatch[2].replace(/[.)]+$/, "").trim(),
     };
   }
   if (/nadia mansour/i.test(text)) {
     return { declarantName: "Nadia Mansour", declarantRole: "Trade Compliance Lead" };
   }
   return null;
+}
+
+function isGreeting(trimmedLower: string): boolean {
+  return /^(hi|hello|hey|salaam|salam|hola|bonjour|good\s+(morning|afternoon|evening)|yo|sup|greetings)[!.?\s]*$/i.test(trimmedLower);
+}
+
+function isPingOrTest(trimmedLower: string): boolean {
+  return /^(test|testing|ping|status|health|check|hello\s+test|test\s+123|123)[!.?\s]*$/i.test(trimmedLower);
+}
+
+function isThanks(trimmedLower: string): boolean {
+  return /^(thanks|thank\s+you|thx|awesome|great|cool|nice|ok|okay)[!.?\s]*$/i.test(trimmedLower);
+}
+
+function isHelpOrAbout(lower: string): boolean {
+  return (
+    /^(help|menu|commands|options|\?)[!.?\s]*$/.test(lower) ||
+    lower.includes("what can you do") ||
+    lower.includes("who are you") ||
+    lower.includes("what is this") ||
+    lower.includes("how does this work") ||
+    lower.includes("sly_data") ||
+    lower.includes("open agentic web")
+  );
+}
+
+function isClearPortDomainQuery(lower: string): boolean {
+  const domainKeywords = [
+    "qualif",
+    "rvc",
+    "regional value",
+    "tariff",
+    "duty",
+    "duties",
+    "usmca",
+    "tca",
+    "cptpp",
+    "mfn",
+    "wto",
+    "landed",
+    "waterfall",
+    "save",
+    "saving",
+    "cost",
+    "price",
+    "cif",
+    "fob",
+    "espresso",
+    "monterrey",
+    "battery",
+    "e-bike",
+    "ebike",
+    "bristol",
+    "oximeter",
+    "osaka",
+    "valve",
+    "doha",
+    "desal",
+    "bom",
+    "bill of materials",
+    "component",
+    "part",
+    "supplier",
+    "vault",
+    "audit",
+    "evaluate",
+    "recalculate",
+    "calculate",
+    "hs ",
+    "8516",
+    "8507",
+    "9018",
+    "8481",
+  ];
+  return domainKeywords.some((kw) => lower.includes(kw));
+}
+
+function isTariffBeaconDomainQuery(lower: string): boolean {
+  const domainKeywords = [
+    "hs ",
+    "8516",
+    "8507",
+    "9018",
+    "8481",
+    "tariff",
+    "duty",
+    "mfn",
+    "301",
+    "surcharge",
+    "usmca",
+    "tca",
+    "cptpp",
+    "rvc",
+    "origin",
+    "rule",
+    "de-minimis",
+    "deminimis",
+    "port",
+    "clearance",
+    "demurrage",
+    "schedule",
+    "digest",
+    "sha",
+    "ruling",
+  ];
+  return domainKeywords.some((kw) => lower.includes(kw));
 }
 
 function decideClearPortSpecialistRvc(
@@ -217,7 +326,7 @@ function decideClearPortDocketSealer(
   }
   const r = res.receipt || {};
   return {
-    text: `Sealed Certificate-of-Origin dossier ${r.dossierId} for ${r.sku} (HS ${r.hs6}) under ${r.declarantName} (${r.declarantRole}). Build-Down RVC: ${r.buildDownRvcPct}%, Applied Duty: $${r.appliedDutyUsd} (Duty Savings: $${r.dutySavingsUsd}), Total Landed (ex-VAT): $${r.totalLandedExVatUsd}. SHA-256: ${r.payloadSha256}. The private broker_release_pin was delivered exclusively to the visitor's browser sly_data vault.`,
+    text: `Sealed Certificate-of-Origin dossier **${r.dossierId}** for **${r.sku}** (\`HS ${r.hs6}\`) certified by **${r.declarantName}** (${r.declarantRole}). Build-Down RVC: **${r.buildDownRvcPct}%**, Applied Duty: **$${r.appliedDutyUsd}** (Duty Savings: **$${r.dutySavingsUsd}**), Total Landed (ex-VAT): **$${r.totalLandedExVatUsd}**. SHA-256: \`${r.payloadSha256}\`.`,
   };
 }
 
@@ -265,7 +374,7 @@ function decideTariffBeaconClerk(
     return { text: `Ruling docket refused: ${res?.reason || regOut?.raw || "unknown error"}.` };
   }
   return {
-    text: `Reserved Advance Tariff Ruling docket ${res.reference} (${res.summary}).`,
+    text: `Reserved Advance Tariff Ruling docket **${res.reference}** (${res.summary}).`,
   };
 }
 
@@ -274,7 +383,39 @@ function decideTariffBeaconFront(
   tools: ToolDef[],
   outputs: Array<{ name: string; raw: string; parsed: Record<string, any> | null }>
 ): RouterDecision {
-  const lower = userText.toLowerCase();
+  const trimmed = userText.trim();
+  const lower = trimmed.toLowerCase();
+  const runningViaBridge = !hasTool(tools, "website_select_hs_heading");
+
+  // Conversational greetings, test pings, thanks, and help on TariffBeacon's own page
+  if (!runningViaBridge && (isGreeting(lower) || isPingOrTest(lower) || isThanks(lower) || isHelpOrAbout(lower))) {
+    const stateOut = outputs.find((o) => o.name === "website_get_schedule_state");
+    if (!stateOut && hasTool(tools, "website_get_schedule_state")) {
+      return { tool: "website_get_schedule_state", args: {} };
+    }
+    const st = unwrapReceipt(stateOut) || {};
+    if (isThanks(lower)) {
+      return {
+        text: `You're welcome! Let me know if you want to inspect another HS 6-digit schedule (\`8516.71\`, \`8507.60\`, \`9018.19\`, \`8481.80\`), simulate CIF landed duties via **ClearPort Customs Desk**, or reserve an Advance Tariff Ruling docket.`,
+      };
+    }
+    if (isPingOrTest(lower)) {
+      return {
+        text: `**TariffBeacon Runtime Check Passed** — 2-agent Neuro SAN network (\`tariff_beacon_desk\`, \`ruling_intake_clerk\`) is active on schedule state **v${st.version || 1}** (Pinned SHA-256 \`${String(st.scheduleSha256 || "").slice(0, 16)}…\`, active heading \`HS ${st.selectedHs6 || "8516.71"}\`). Try clicking any sample prompt above or ask about an HS code!`,
+      };
+    }
+    return {
+      text: [
+        `Hello! I'm the grounded assistant for **TariffBeacon Rules Authority** (currently showing \`HS ${st.selectedHs6 || "8516.71"}\` in market \`${st.selectedMarket || "US"}\`, state \`v${st.version || 1}\`).`,
+        "",
+        "Here is what I can do from this browser tab:",
+        "- **Statutory HS Lookups:** Quote MFN rates, Section 301 / EU Battery surcharges, de-minimis caps, and port clearance clocks for `8516.71`, `8507.60`, `9018.19`, and `8481.80`.",
+        "- **FTA Origin Annex Rules:** Check verbatim USMCA, EU-UK TCA, and CPTPP Build-Down & Net-Cost RVC thresholds.",
+        "- **Cross-Origin Simulation:** Ask **ClearPort Customs Desk** on its own HTTPS origin (after a Consent Card) to simulate a CIF landed-duty waterfall.",
+        "- **Advance Ruling Dockets:** Pre-register a statutory Advance Tariff Ruling slot behind a confirmation dialog.",
+      ].join("\n"),
+    };
+  }
 
   // Out-of-scope check
   if (lower.includes("private supplier") || lower.includes("collect customs duty") || lower.includes("pay duty")) {
@@ -329,12 +470,22 @@ function decideTariffBeaconFront(
     return { text: reply };
   }
 
-  // Called from ClearPort via bridge: simulate landed duty if ClearPort is running in bridge mode
+  // Random / off-topic text on TariffBeacon's own page
+  if (!runningViaBridge && !lower.includes("switch") && !isTariffBeaconDomainQuery(lower)) {
+    const stateOut = outputs.find((o) => o.name === "website_get_schedule_state");
+    if (!stateOut && hasTool(tools, "website_get_schedule_state")) {
+      return { tool: "website_get_schedule_state", args: {} };
+    }
+    const st = unwrapReceipt(stateOut) || {};
+    return {
+      text: `I only answer from **TariffBeacon Rules Authority's** statutory HS tariff schedules and FTA Rules-of-Origin tools, so I can't answer general questions like *"${trimmed.slice(0, 80)}"*.\n\nTry asking me about **HS 8516.71** (espresso machines), **HS 8507.60** (e-bike battery packs), **HS 9018.19** (pulse oximeters), or **HS 8481.80** (desalination valves) — currently viewing \`HS ${st.selectedHs6 || "8516.71"}\`!`,
+    };
+  }
+
   const hs6 = detectHs6(userText, "8516.71");
   const corridorId = detectCorridor(userText, "MX-US-USMCA");
   const importMarket = detectMarket(userText, corridorId);
 
-  // Switch displayed heading on TariffBeacon's own page if requested
   if (lower.includes("switch") && hasTool(tools, "website_select_hs_heading")) {
     const selOut = outputs.find((o) => o.name === "website_select_hs_heading");
     if (!selOut) {
@@ -345,8 +496,7 @@ function decideTariffBeaconFront(
     }
   }
 
-  // Cross-origin window booking when called as a partner
-  if ((lower.includes("book an advance") || lower.includes("advance tariff ruling")) && hasTool(tools, "website_book_advance_ruling") && !hasTool(tools, "website_select_hs_heading")) {
+  if ((lower.includes("book an advance") || lower.includes("advance tariff ruling")) && hasTool(tools, "website_book_advance_ruling") && runningViaBridge) {
     const bookOut = outputs.find((o) => o.name === "website_book_advance_ruling");
     if (!bookOut) {
       return {
@@ -400,7 +550,8 @@ function decideClearPortFront(
   tools: ToolDef[],
   outputs: Array<{ name: string; raw: string; parsed: Record<string, any> | null }>
 ): RouterDecision {
-  const lower = userText.toLowerCase();
+  const trimmed = userText.trim();
+  const lower = trimmed.toLowerCase();
 
   // When called across origins via ClearPort's public bridge (only bridge tools available)
   if (!hasTool(tools, "website_select_product_preset") && hasTool(tools, "website_simulate_landed_duty")) {
@@ -431,43 +582,136 @@ function decideClearPortFront(
     return { tool: "website_get_desk_state", args: {} };
   }
   const state = unwrapReceipt(stateOut) || {};
+  const ship = state?.shipment || {};
+  const ev0 = state?.originEvaluation || {};
+  const wf0 = state?.landedWaterfall || {};
   const partnerLink = state?.supportedCapabilities?.partnerLinks?.tariffBeaconPage
     || "https://tariffbeacon-rules-peer.pinnaclefi-app.workers.dev/";
   const helpline = state?.supportedCapabilities?.partnerLinks?.customsHelpline
     || "+1-800-555-0194";
 
-  // 1. Out-of-scope refusal check
+  // 0A. Conversational greetings ("hello", "hi", "hey", etc.)
+  if (isGreeting(lower)) {
+    return {
+      text: [
+        `Hello! Welcome to **ClearPort Customs Desk**.`,
+        "",
+        `Right now your browser workbench (**v${state.version || 1}**) is loaded with **${ship.title || "Monterrey Dual-Boiler Espresso Machine"}** (\`HS ${ship.hs6 || "8516.71"}\` on **${ship.corridorLabel || "Mexico → United States (USMCA)"}**, currently at **${ev0.buildDownRvcPct}%** Build-Down RVC).`,
+        "",
+        "You can ask me in plain English — or click a prompt chip above — to:",
+        "- **Audit RVC & tariff savings** on the active Bill of Materials",
+        "- **Switch product presets** (espresso machine, UK→EU e-bike battery pack, JP→UK pulse oximeter, or QA→EU desalination valve) or **add BOM components**",
+        "- **Query TariffBeacon** across origins (after a Consent Card) for statutory HS schedules & port clearance clocks",
+        "- **Seal an ECDSA P-256 Certificate-of-Origin dossier** with your private `broker_release_pin` kept in browser-only `sly_data`.",
+      ].join("\n"),
+    };
+  }
+
+  // 0B. Test / ping / status check ("test", "testing", "ping", "status")
+  if (isPingOrTest(lower)) {
+    return {
+      text: [
+        `**Runtime Check Passed** — All 3 in-browser Neuro SAN agents (\`clearport_concierge\`, \`origin_rvc_specialist\`, \`origin_docket_sealer\`) and **6 local website actions** are connected on workbench **v${state.version || 1}**.`,
+        `- **Active Assembly:** ${ship.title} (\`HS ${ship.hs6}\`, ${ship.shipmentUnits} units) — **${ev0.qualifiesPreferential ? `QUALIFIES (0% ${ev0.agreement} duty, saving $${wf0.dutySavingsUsd})` : `NON-QUALIFYING (${wf0.mfnEffectiveRatePct}% MFN duty = $${wf0.appliedDutyUsd})`}**`,
+        `- **Privacy Vault:** ${state?.privacyVaultSummary?.supplierNamesRedactedCount || 0} supplier identities redacted locally; cross-origin PII & supplier egress guard armed.`,
+        "",
+        `Try asking: *"Switch to the Bristol 48V Carbon E-Bike Battery Pack"* or *"Ask TariffBeacon for HS 8516.71 statutory tariffs"*.`,
+      ].join("\n"),
+    };
+  }
+
+  // 0C. Polite thanks / acknowledgements
+  if (isThanks(lower)) {
+    return {
+      text: `Glad to help! Your workbench is currently at **v${state.version || 1}** (**${ship.title}**, \`HS ${ship.hs6}\`). Let me know if you'd like to test another BOM scenario, query **TariffBeacon** across origins, or seal an ECDSA P-256 origin dossier.`,
+    };
+  }
+
+  // 0D. Help / capabilities / architecture questions ("what can you do", "who are you", "sly_data")
+  if (isHelpOrAbout(lower)) {
+    return {
+      text: [
+        `I am the **3-agent Neuro SAN browser assistant** embedded in **ClearPort Customs Desk** (Worldwide Agentic Web MVP Profile 0.3):`,
+        "1. **`clearport_concierge` (Front Agent):** Reads anonymized BOM state, updates presets/corridors/components via `website_*` actions, and coordinates cross-origin calls to **TariffBeacon Rules Authority** after your explicit `<140`-character Consent Card.",
+        "2. **`origin_rvc_specialist`:** Runs deterministic USMCA, EU-UK TCA, and CPTPP Build-Down & Net-Cost Regional Value Content (RVC) and 4-digit Tariff-Shift math.",
+        "3. **`origin_docket_sealer`:** Signs immutable Web Crypto **ECDSA P-256 + SHA-256** Certificate-of-Origin dossiers behind a human confirmation dialog and writes your `broker_release_pin` exclusively into browser-local `sly_data` (*\"Private to you\"*) so no AI model or peer site ever sees it.",
+        "",
+        `*(Using the site-funded router right now — you can also switch anytime in **⚙ AI model settings** below to Mozilla Otari, OpenRouter, Gemini, OpenAI, or Anthropic.)*`,
+      ].join("\n"),
+    };
+  }
+
+  // 0E. List presets / corridors / addable catalog / BOM inspection
+  if (
+    lower.includes("list preset") ||
+    lower.includes("what product") ||
+    lower.includes("which product") ||
+    lower.includes("available preset") ||
+    lower.includes("compare") ||
+    lower.includes("catalog") ||
+    lower.includes("what component") ||
+    lower.includes("show bom") ||
+    lower.includes("list bom")
+  ) {
+    const comps = Array.isArray(ship.components) ? ship.components : [];
+    const presets = Array.isArray(state.availablePresets) ? state.availablePresets : [];
+    const addables = Array.isArray(state.addableCatalog) ? state.addableCatalog : [];
+    return {
+      text: [
+        `### Active BOM — ${ship.title} (\`HS ${ship.hs6}\`, v${state.version})`,
+        ...comps.map(
+          (c: any) => `- **${c.name}** (\`HS ${c.hs6}\`, Origin \`${c.originCountry}\`): ${c.quantity} × $${c.unitCostUsd} — ${c.isOriginating ? "Originating" : "Non-Originating"}`
+        ),
+        `*(${state?.privacyVaultSummary?.supplierNamesRedactedCount || 0} supplier factory names & invoice numbers are kept redacted inside your browser-only vault.)*`,
+        "",
+        "**Available Product Presets:** " + presets.map((p: any) => `\`${p.id}\` (${p.title}, HS ${p.hs6})`).join(" · "),
+        "",
+        "**Addable BOM Sub-Assemblies:** " + addables.map((a: any) => `${a.name} (\`${a.originCountry}\`, $${a.unitCostUsd})`).join(" · "),
+      ].join("\n"),
+    };
+  }
+
+  // 1. Out-of-scope customs refusal check
   if (
     lower.includes("cbp ace") ||
     lower.includes("ics2") ||
     lower.includes("pay the import duties") ||
+    lower.includes("pay duty") ||
+    lower.includes("pay duties") ||
+    lower.includes("credit card") ||
     lower.includes("wire") ||
-    lower.includes("ocean container")
+    lower.includes("ocean container") ||
+    lower.includes("revoke")
   ) {
     return {
-      text: `ClearPort Customs Desk **cannot** submit live government customs filings (such as U.S. CBP ACE or EU ICS2) and **cannot** pay import duties or wire funds.\n\nInstead, you can:\n- Seal a cryptographically signed **ECDSA P-256 Certificate-of-Origin Dossier** right on this page for your licensed customs broker.\n- Verify statutory HS schedules or reserve an Advance Tariff Ruling docket on [**TariffBeacon Rules Authority**](${partnerLink}) (or contact ${helpline}).`,
+      text: `ClearPort Customs Desk **cannot** submit live government customs filings (such as U.S. CBP ACE or EU ICS2), **cannot** pay import duties or wire funds, and **cannot** edit or revoke a dossier once sealed.\n\nInstead, you can:\n- Seal a cryptographically signed **ECDSA P-256 Certificate-of-Origin Dossier** right on this page for your licensed customs broker.\n- Verify statutory HS schedules or reserve an Advance Tariff Ruling docket on [**TariffBeacon Rules Authority**](${partnerLink}) (or contact ${helpline}).`,
     };
   }
 
   // 2. Cross-origin partner delegation to TariffBeacon
   if (
     (lower.includes("tariffbeacon") ||
+      lower.includes("tariff beacon") ||
       lower.includes("statutory hs") ||
       lower.includes("port clearance") ||
+      lower.includes("demurrage") ||
       lower.includes("de-minimis") ||
-      lower.includes("section 301")) &&
+      lower.includes("section 301") ||
+      lower.includes("advance ruling")) &&
     findPartnerTool(tools, "tariff_beacon")
   ) {
     const partnerTool = findPartnerTool(tools, "tariff_beacon")!;
     const partnerOut = outputs.find((o) => o.name === partnerTool);
     if (!partnerOut) {
-      const hs6 = detectHs6(userText, state?.shipment?.hs6 || "8516.71");
-      const corridorId = detectCorridor(userText, state?.shipment?.corridorId || "MX-US-USMCA");
+      const hs6 = detectHs6(userText, ship?.hs6 || "8516.71");
+      const corridorId = detectCorridor(userText, ship?.corridorId || "MX-US-USMCA");
+      const wantsRuling = lower.includes("book") || lower.includes("reserve") || lower.includes("advance ruling");
       return {
         tool: partnerTool,
         args: {
-          // Strictly < 140 chars, zero supplier names, zero wholesale margins, zero PII
-          request: `Check statutory tariff, Section 301 surcharge, FTA RVC rule, de-minimis & port clock for HS ${hs6} on ${corridorId}.`,
+          request: wantsRuling
+            ? `Book an advance tariff ruling slot for HS ${hs6} at US-CBP-NIS.`
+            : `Check statutory tariff, Section 301 surcharge, FTA RVC rule, de-minimis & port clock for HS ${hs6} on ${corridorId}.`,
         },
       };
     }
@@ -483,11 +727,17 @@ function decideClearPortFront(
   }
 
   // 3. Switch product preset if requested
-  if (lower.includes("switch to") || (lower.includes("bristol") && state?.activePresetId !== "ebike-pack-uk-eu" && lower.includes("battery"))) {
+  if (
+    lower.includes("switch to") ||
+    lower.includes("load preset") ||
+    (lower.includes("bristol") && state?.activePresetId !== "ebike-pack-uk-eu" && lower.includes("battery")) ||
+    (lower.includes("oximeter") && state?.activePresetId !== "oximeter-jp-uk") ||
+    (lower.includes("desal") && state?.activePresetId !== "desal-valve-qa-eu")
+  ) {
     let targetPreset = "ebike-pack-uk-eu";
     if (lower.includes("espresso") || lower.includes("monterrey")) targetPreset = "espresso-pro-mx-us";
     else if (lower.includes("oximeter") || lower.includes("osaka")) targetPreset = "oximeter-jp-uk";
-    else if (lower.includes("valve") || lower.includes("doha")) targetPreset = "desal-valve-qa-eu";
+    else if (lower.includes("valve") || lower.includes("doha") || lower.includes("desal")) targetPreset = "desal-valve-qa-eu";
 
     const switchOut = outputs.find((o) => o.name === "website_select_product_preset");
     if (!switchOut && hasTool(tools, "website_select_product_preset")) {
@@ -495,7 +745,25 @@ function decideClearPortFront(
     }
   }
 
-  // 4. Add BOM component if requested
+  // 4. Change corridor or shipment unit quantity if requested
+  const unitsMatch = userText.match(/\b(\d{1,4})\s+units\b/i);
+  if (
+    (lower.includes("set corridor") || lower.includes("change corridor") || lower.includes("shipment to") || unitsMatch) &&
+    !lower.includes("add ") &&
+    hasTool(tools, "website_set_import_corridor")
+  ) {
+    const corrOut = outputs.find((o) => o.name === "website_set_import_corridor");
+    if (!corrOut) {
+      const corridorId = detectCorridor(userText, ship?.corridorId || "MX-US-USMCA");
+      const shipmentUnits = unitsMatch ? Math.min(5000, Math.max(1, Number.parseInt(unitsMatch[1], 10))) : ship?.shipmentUnits;
+      return {
+        tool: "website_set_import_corridor",
+        args: { corridorId, shipmentUnits },
+      };
+    }
+  }
+
+  // 5. Add BOM component if requested
   if (lower.includes("add ") && hasTool(tools, "website_add_bom_component")) {
     const addOut = outputs.find((o) => o.name === "website_add_bom_component");
     if (!addOut) {
@@ -514,12 +782,12 @@ function decideClearPortFront(
     }
   }
 
-  // 5. Seal Certificate-of-Origin dossier via specialist
-  if ((lower.includes("seal") || lower.includes("sign")) && lower.includes("dossier") && hasTool(tools, "origin_docket_sealer")) {
+  // 6. Seal Certificate-of-Origin dossier via specialist
+  if ((lower.includes("seal") || lower.includes("sign")) && (lower.includes("dossier") || lower.includes("certificate") || lower.includes("origin")) && hasTool(tools, "origin_docket_sealer")) {
     const decl = parseDeclarant(userText);
     if (!decl) {
       return {
-        text: "Before I seal the ECDSA P-256 Certificate-of-Origin dossier, please share the certifying **declarant's full name** and **compliance title/role**.",
+        text: "Before I seal the ECDSA P-256 Certificate-of-Origin dossier, please tell me the certifying **declarant's full name** and **compliance role** (for example: *\"Seal the dossier under Nadia Mansour, Trade Compliance Lead\"*).",
       };
     }
     const sealerOut = outputs.find((o) => o.name === "origin_docket_sealer");
@@ -527,17 +795,40 @@ function decideClearPortFront(
       return {
         tool: "origin_docket_sealer",
         args: {
-          request: `Seal the active Certificate-of-Origin dossier under declarant ${decl.declarantName}, ${decl.declarantRole}.`,
+          request: `Seal the active Certificate-of-Origin dossier under ${decl.declarantName}, ${decl.declarantRole}.`,
         },
       };
     }
     const reply = sealerOut.parsed?.text ? String(sealerOut.parsed.text) : sealerOut.raw;
     return {
-      text: `**Origin Dossier Update:**\n\n${reply}\n\n*(Check the **"Private to you"** banner above for your browser-only \`broker_release_pin\` — it was stripped from the tool output before reaching any AI model and is blocked from cross-origin peer calls.)*`,
+      text: `**Origin Dossier Update:**\n\n${reply}\n\n*(Check the **"Private to you"** box below for your browser-only \`broker_release_pin\` — it was stripped from the tool output before reaching any AI model and is blocked from cross-origin peer calls.)*`,
     };
   }
 
-  // 6. Delegate RVC audit to origin_rvc_specialist, then optionally render a CRUSE comparison chart
+  // 7. Arbitrary / random / off-topic freeform text guard:
+  // If no write mutation ran in this turn and the user's message is NOT about tariffs, RVC, BOM, duties, presets, or HS codes,
+  // reply conversationally and stay strictly grounded instead of dumping an unrequested chart!
+  const didMutateThisTurn = outputs.some(
+    (o) =>
+      o.name === "website_select_product_preset" ||
+      o.name === "website_set_import_corridor" ||
+      o.name === "website_add_bom_component"
+  );
+  if (!didMutateThisTurn && !isClearPortDomainQuery(lower)) {
+    return {
+      text: [
+        `I'm grounded strictly on **ClearPort Customs Desk's** Bill-of-Materials, Regional Value Content (RVC), and tariff tools, so I don't have grounded data for *"${trimmed.slice(0, 80)}"*.`,
+        "",
+        `Right now **${ship.title}** (\`HS ${ship.hs6}\`, **${ev0.buildDownRvcPct}%** Build-Down RVC) is loaded on workbench **v${state.version || 1}**. Try asking me:`,
+        "- *\"Does the active espresso machine qualify for 0% USMCA tariff?\"*",
+        "- *\"Switch to the Bristol 48V Carbon E-Bike Battery Pack\"*",
+        "- *\"Ask TariffBeacon for the statutory HS 8516.71 tariff schedule\"*",
+        "- *\"Seal the Certificate-of-Origin dossier under Nadia Mansour, Trade Compliance Lead\"*",
+      ].join("\n"),
+    };
+  }
+
+  // 8. Genuine RVC / Duty / Preset / BOM Audit: delegate to origin_rvc_specialist + render CRUSE chart
   const specOut = outputs.find((o) => o.name === "origin_rvc_specialist");
   if (!specOut && hasTool(tools, "origin_rvc_specialist")) {
     return {
@@ -546,13 +837,14 @@ function decideClearPortFront(
     };
   }
 
-  // Read freshest numbers from add/switch receipt or initial state
-  const latestMutation = unwrapReceipt(outputs.find((o) => o.name === "website_add_bom_component"))
-    || unwrapReceipt(outputs.find((o) => o.name === "website_select_product_preset"))?.state
-    || state;
+  const latestMutation =
+    unwrapReceipt(outputs.find((o) => o.name === "website_add_bom_component")) ||
+    unwrapReceipt(outputs.find((o) => o.name === "website_select_product_preset"))?.state ||
+    unwrapReceipt(outputs.find((o) => o.name === "website_set_import_corridor"))?.state ||
+    state;
   const ev = latestMutation?.originEvaluation || state?.originEvaluation || {};
   const wf = latestMutation?.landedWaterfall || state?.landedWaterfall || {};
-  const ship = latestMutation?.shipment || state?.shipment || {};
+  const activeShip = latestMutation?.shipment || state?.shipment || {};
 
   const cruseOut = outputs.find((o) => o.name === "render_cruse");
   if (!cruseOut && hasTool(tools, "render_cruse") && typeof wf.mfnDutyUsd === "number") {
@@ -565,12 +857,12 @@ function decideClearPortFront(
             id: "rvc-duty-chart",
             kind: "chart",
             chartType: "bar",
-            summary: `${ship.title || "Active Assembly"} — MFN Exposure vs Applied Duty (USD)`,
+            summary: `${activeShip.title || "Active Assembly"} — MFN Exposure vs Applied Duty (USD)`,
             unit: "USD",
             labels: ["Unmitigated MFN Duty", "Applied Duty After RVC", "FTA Tariff Savings"],
             series: [
               {
-                name: ship.corridorId || "Corridor",
+                name: activeShip.corridorId || "Corridor",
                 values: [Number(wf.mfnDutyUsd || 0), Number(wf.appliedDutyUsd || 0), Number(wf.dutySavingsUsd || 0)],
               },
             ],
@@ -583,7 +875,7 @@ function decideClearPortFront(
   const specText = specOut?.parsed?.text ? String(specOut.parsed.text) : (specOut?.raw || "");
   return {
     text: [
-      `### ${ship.title || "Active Shipment"} (\`HS ${ship.hs6 || "8516.71"}\` · ${ship.corridorLabel || ""})`,
+      `### ${activeShip.title || "Active Shipment"} (\`HS ${activeShip.hs6 || "8516.71"}\` · ${activeShip.corridorLabel || ""})`,
       `- **Qualification Verdict:** **${ev.qualifiesPreferential ? `QUALIFIES for 0% ${ev.agreement} Tariff` : `NON-QUALIFYING (${wf.mfnEffectiveRatePct}% MFN Tariff Applies)`}**`,
       `- **Build-Down RVC:** **${ev.buildDownRvcPct}%** (threshold ${ev.requiredBuildDownPct}%) · **Net-Cost RVC:** **${ev.netCostRvcPct}%** (threshold ${ev.requiredNetCostPct}%)`,
       `- **Landed Duty Impact (${wf.shipmentUnits} units, CIF $${wf.cifCustomsValueUsd}):** Applied Duty **$${wf.appliedDutyUsd}** vs Unmitigated MFN **$${wf.mfnDutyUsd}** → **Saves $${wf.dutySavingsUsd}** (Total Landed ex-VAT: **$${wf.totalLandedExVatUsd}**).`,

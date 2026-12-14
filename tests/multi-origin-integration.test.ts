@@ -10,6 +10,7 @@ import { readFile, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { decideGroundedTurn, parseDeclarant } from "../src/grounded-router.ts";
 import worker, { type WorkerEnv } from "../src/worker.ts";
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -227,4 +228,37 @@ test("Both Open Agentic Web origins serve compliant CORS, CSP, ActionBridge, /mc
   const sseText = await sseResp.text();
   assert.ok(sseText.includes("website_get_desk_state"));
   assert.ok(sseText.includes("data: [DONE]"));
+
+  // 6. Verify conversational greetings, test pings, random off-topic inputs, and clean declarant parsing
+  const stateReceiptMsg = JSON.stringify({
+    status: "succeeded",
+    result: {
+      version: 1,
+      shipment: { title: "Monterrey Dual-Boiler Espresso Machine", hs6: "8516.71", corridorLabel: "Mexico → United States (USMCA)", shipmentUnits: 50 },
+      originEvaluation: { buildDownRvcPct: 74.12, qualifiesPreferential: true, agreement: "USMCA" },
+      landedWaterfall: { dutySavingsUsd: 6573.05, mfnEffectiveRatePct: 18.7, appliedDutyUsd: 0 },
+      privacyVaultSummary: { supplierNamesRedactedCount: 3 },
+    },
+  });
+  const baseHistory = (userMsg: string) => [
+    { role: "system", content: "You are the assistant on the ClearPort Customs Desk website." },
+    { role: "user", content: userMsg },
+    {
+      role: "assistant",
+      tool_calls: [{ id: "c1", type: "function", function: { name: "website_get_desk_state", arguments: "{}" } }],
+    },
+    { role: "tool", tool_call_id: "c1", name: "website_get_desk_state", content: stateReceiptMsg },
+  ];
+
+  const helloReply = decideGroundedTurn(baseHistory("hello"), []);
+  assert.match(String(helloReply.text), /Welcome to \*\*ClearPort Customs Desk\*\*/);
+
+  const testReply = decideGroundedTurn(baseHistory("test"), []);
+  assert.match(String(testReply.text), /Runtime Check Passed/);
+
+  const randomReply = decideGroundedTurn(baseHistory("what is the weather on Mars"), []);
+  assert.match(String(randomReply.text), /don't have grounded data for/);
+
+  const decl = parseDeclarant("Seal the Certificate-of-Origin dossier under declarant Nadia Mansour, Trade Compliance Lead.");
+  assert.deepEqual(decl, { declarantName: "Nadia Mansour", declarantRole: "Trade Compliance Lead" });
 });

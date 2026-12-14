@@ -37,11 +37,38 @@ export class AssistantMount {
       if (!needsKey) {
         AssistantMount.greet();
       }
+      AssistantMount.bindQuickPrompts();
       return booted.engine;
     } catch (error) {
       status.textContent = "The assistant could not load. You can still use the schedule explorer directly.";
       console.error("Assistant startup failed", error);
       return null;
+    }
+  }
+
+  static bindQuickPrompts() {
+    if (typeof document.querySelectorAll !== "function") return;
+    let buttons = [];
+    try {
+      buttons = document.querySelectorAll("[data-sample-query]");
+    } catch {
+      return;
+    }
+    for (const btn of buttons) {
+      btn.addEventListener("click", () => {
+        const q = btn.getAttribute("data-sample-query") || "";
+        const input = document.querySelector("#ns-input");
+        const sendBtn = document.querySelector("#ns-send");
+        if (input && q) {
+          input.value = q;
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          if (sendBtn && !sendBtn.disabled) {
+            sendBtn.click();
+          } else {
+            input.focus();
+          }
+        }
+      });
     }
   }
 

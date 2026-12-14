@@ -69,9 +69,9 @@ export class TariffBeaconData {
             "EU-UK-TCA": {
               preferentialPct: 0,
               psrCitation: "EU-UK TCA Annex 5 / Decision 1/2023 Electric Accumulators Rule",
-              ruleText: "MaxNOM <= 45% EXW (Build-Down RVC >= 55%) or Net-Cost RVC >= 45% for traction battery packs.",
+              ruleText: "MaxNOM <= 45% EXW (Build-Down RVC >= 55%) or Net-Cost RVC >= 50% for traction battery packs.",
               rvcBuildDownMinPct: 55,
-              rvcNetCostMinPct: 45,
+              rvcNetCostMinPct: 50,
             },
           },
           deMinimisNote: "€150 EUR cap; ADR Class 9 UN3480 lithium-ion dangerous-goods declaration mandatory on all commercial lots.",

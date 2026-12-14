@@ -20,8 +20,10 @@
         <span class="pill">Open Agentic Web Peer</span>
         <span class="pill">State <strong id="tb-version-badge">v1</strong></span>
         <span class="pill" id="tb-sha-digest">SHA-256: 9f4b18e3d2074c89a6f1b520…</span>
-        <a class="pill" href="agent-manifest.json">agent-manifest.json</a>
-        <a class="pill" href="tariff_beacon.network.json">tariff_beacon.network.json</a>
+        <a class="pill" href="agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json ↗</a>
+        <a class="pill" href="tariff_beacon.network.json" target="_blank" rel="noopener">network.json ↗</a>
+        <a class="pill" href=".well-known/agent-card.json" target="_blank" rel="noopener">A2A Card ↗</a>
+        <a class="pill" href="mcp" target="_blank" rel="noopener">/mcp ↗</a>
         <a class="pill" id="partner-clearport-link" href="https://clearport-customs-desk.pinnaclefi-app.workers.dev/" target="_blank" rel="noopener">Peer: ClearPort Customs Desk ↗</a>
       </nav>
     </div>
@@ -94,6 +96,12 @@
       <h2 id="assistant-heading" style="margin:0 0 6px;">Ask TariffBeacon Rules Authority (2-Agent Neuro SAN Browser Runtime)</h2>
       <p style="margin:0 0 6px;">Verify statutory HS 6-digit tariff schedules, quote verbatim FTA Rules of Origin, ask <strong>ClearPort Customs Desk</strong> across origins to simulate a CIF duty waterfall after consent, or reserve an Advance Tariff Ruling docket.</p>
       <p class="assistant-note muted-line" style="margin:0 0 10px;">Your messages and schedule reads go to the active LLM router (zero-key site-funded router by default, or your own BYOK key in AI model settings below). You confirm every irreversible docket registration and every cross-origin partner call before it runs.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;">
+        <button type="button" class="btn-outline" data-sample-query="What is the statutory US MFN tariff, Section 301 surcharge, de-minimis cap, and USMCA RVC threshold for HS 8516.71?">1. Lookup HS 8516.71 USMCA Schedule</button>
+        <button type="button" class="btn-outline" data-sample-query="Switch the schedule explorer to HS 8507.60 in the EU market and check the EU-UK TCA electric accumulator origin rule.">2. Switch to HS 8507.60 EU Battery Rule</button>
+        <button type="button" class="btn-outline" data-sample-query="Ask ClearPort Customs Desk to simulate the CIF landed duty waterfall for HS 8516.71 on MX-US-USMCA at $35,150 CIF and 74% Build-Down RVC.">3. Cross-Origin Consent Card → ClearPort</button>
+        <button type="button" class="btn-outline" data-sample-query="Reserve an Advance Tariff Ruling docket for HS 8516.71 at US-CBP-NIS under Monterrey Roasters Co., compliance@monterreyroasters.example.">4. Reserve Advance Ruling Docket</button>
+      </div>
       <p id="assistant-status" role="status" class="muted-line">Connecting the assistant… If this message stays, the assistant could not load. You can still use the schedule explorer directly.</p>
       <div id="agent-app">
         <div data-ns-slot="header"></div>

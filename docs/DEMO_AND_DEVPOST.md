@@ -27,16 +27,15 @@
 
 Record your 90-second mic track directly into `voiceover.wav` (press `q` when done), or record in QuickTime Audio Recording:
 
-```bash
-ffmpeg -f avfoundation -i ":0" -ac 1 -ar 48000 voiceover.wav
+```zsh
+cd /Users/bmbm/.gemini/antigravity/scratch/superteam-earn/hackathons/2027-01-cognizant-agentic-web/clearport-agentic-customs/videos
+/opt/homebrew/bin/ffmpeg -f avfoundation -i ":0" -ac 1 -ar 48000 voiceover.wav
 ```
 
-Then mux cleanly with the `1920x1080` screen recording (`browser_walkthrough.mp4`):
+Then mux cleanly with the `1920x1080` screen recording (`browser_walkthrough_1080p_silent.mp4`):
 
-```bash
-ffmpeg -y -i browser_walkthrough.mp4 -i voiceover.wav \
-  -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart \
-  clearport-open-agentic-web-demo.mp4
+```zsh
+/opt/homebrew/bin/ffmpeg -y -i browser_walkthrough_1080p_silent.mp4 -i voiceover.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart clearport-open-agentic-web-demo.mp4
 ```
 
 ---

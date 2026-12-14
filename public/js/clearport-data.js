@@ -31,7 +31,7 @@ export class ClearPortData {
       agreement: "EU-UK-TCA",
       originCountries: ["GB", "DE", "FR", "IT", "NL", "ES"],
       rvcBuildDownMinPct: 55,
-      rvcNetCostMinPct: 45,
+      rvcNetCostMinPct: 50,
       deMinimisMaxNonOrigPct: 10,
       mpfRate: 0,
       mpfMinUsd: 45,
