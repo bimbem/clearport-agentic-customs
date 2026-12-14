@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TariffBeacon Rules Authority — Open Agentic Web Statutory HS &amp; FTA Verification Peer</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/tariffbeacon-app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>TariffBeacon Rules Authority</h1>
+        <p>Independent SHA-256-Pinned Harmonized System (HS) Tariff, FTA Origin Annex &amp; Port Clearance Peer</p>
+      </div>
+      <nav class="badge-strip" aria-label="Peer protocol links">
+        <span class="pill">Open Agentic Web Peer</span>
+        <span class="pill">State <strong id="tb-version-badge">v1</strong></span>
+        <span class="pill" id="tb-sha-digest">SHA-256: 9f4b18e3d2074c89a6f1b520…</span>
+        <a class="pill" href="agent-manifest.json">agent-manifest.json</a>
+        <a class="pill" href="tariff_beacon.network.json">tariff_beacon.network.json</a>
+        <a class="pill" id="partner-clearport-link" href="https://clearport-customs-desk.pinnaclefi-app.workers.dev/" target="_blank" rel="noopener">Peer: ClearPort Customs Desk ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid-2">
+      <section class="card" aria-labelledby="schedule-heading">
+        <h2 id="schedule-heading" style="margin:0 0 10px;font-size:1.15rem;">Statutory HS 6-Digit Schedule &amp; FTA Rule Explorer</h2>
+        <div class="controls-3">
+          <div class="field-group">
+            <label for="tb-hs-select">HS 6-Digit Subheading</label>
+            <select id="tb-hs-select"></select>
+          </div>
+          <div class="field-group">
+            <label for="tb-market-select">Import Market</label>
+            <select id="tb-market-select"></select>
+          </div>
+          <div class="field-group">
+            <label for="tb-corridor-select">FTA Corridor</label>
+            <select id="tb-corridor-select"></select>
+          </div>
+        </div>
+
+        <h3 id="tb-active-heading" style="margin:6px 0 4px;">HS 8516.71</h3>
+        <p id="tb-authority-line" class="muted-line" style="margin:0 0 10px;"></p>
+
+        <div class="rate-pair">
+          <div class="rate-box">
+            <div class="muted-line">Unmitigated MFN + Surcharge</div>
+            <div class="rate-num" id="tb-mfn-rate">18.7%</div>
+            <div class="muted-line" id="tb-surcharge-note"></div>
+          </div>
+          <div class="rate-box">
+            <div class="muted-line">Preferential FTA Rate</div>
+            <div class="rate-num" id="tb-pref-rate">0% (USMCA)</div>
+            <div class="muted-line" id="tb-psr-citation"></div>
+          </div>
+        </div>
+
+        <p><strong>Product-Specific Origin Rule:</strong> <span id="tb-psr-text"></span></p>
+        <p><strong>De-Minimis &amp; Entry Threshold:</strong> <span id="tb-deminimis-text"></span></p>
+        <p><strong>Port Clearance &amp; Demurrage Clock:</strong> <span id="tb-clearance-text"></span></p>
+      </section>
+
+      <section class="card" aria-labelledby="ruling-heading">
+        <h2 id="ruling-heading" style="margin:0 0 10px;font-size:1.15rem;">Advance Tariff Ruling Pre-Registration Docket</h2>
+        <p class="muted-line"> Callable locally or across origins via TariffBeacon's isolated <code>WriteWindow</code> so applicant contact details never pass through a partner site's LLM.</p>
+        <form id="tb-ruling-form">
+          <div class="field-group">
+            <label for="tb-office-select">Customs Ruling Office</label>
+            <select id="tb-office-select"></select>
+          </div>
+          <div class="field-group">
+            <label for="tb-company-input">Organization Name</label>
+            <input id="tb-company-input" type="text" value="Monterrey Roasters Co." maxlength="80" required>
+          </div>
+          <div class="field-group">
+            <label for="tb-email-input">Compliance Contact Email</label>
+            <input id="tb-email-input" type="email" value="compliance@monterreyroasters.example" maxlength="120" required>
+          </div>
+          <button type="submit" class="btn-primary">Reserve Ruling Docket</button>
+        </form>
+        <p id="tb-ruling-feedback" class="muted-line" role="status"></p>
+        <div id="tb-docket-list"></div>
+      </section>
+    </div>
+
+    <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading" style="margin:0 0 6px;">Ask TariffBeacon Rules Authority (2-Agent Neuro SAN Browser Runtime)</h2>
+      <p style="margin:0 0 6px;">Verify statutory HS 6-digit tariff schedules, quote verbatim FTA Rules of Origin, ask <strong>ClearPort Customs Desk</strong> across origins to simulate a CIF duty waterfall after consent, or reserve an Advance Tariff Ruling docket.</p>
+      <p class="assistant-note muted-line" style="margin:0 0 10px;">Your messages and schedule reads go to the active LLM router (zero-key site-funded router by default, or your own BYOK key in AI model settings below). You confirm every irreversible docket registration and every cross-origin partner call before it runs.</p>
+      <p id="assistant-status" role="status" class="muted-line">Connecting the assistant… If this message stays, the assistant could not load. You can still use the schedule explorer directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

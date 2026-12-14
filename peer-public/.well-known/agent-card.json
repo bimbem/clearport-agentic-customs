@@ -1,0 +1,26 @@
+{
+  "name": "TariffBeacon Rules Authority",
+  "description": "Independent Open Agentic Web (MVP Profile 0.3) statutory HS 6-digit tariff schedule, FTA Rule-of-Origin annex, and port clearance verification peer.",
+  "url": "https://tariffbeacon-rules-peer.pinnaclefi-app.workers.dev/",
+  "version": "1.0.0",
+  "protocolVersion": "0.3.0",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false,
+    "stateTransitionHistory": true
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/markdown", "application/json"],
+  "skills": [
+    {
+      "id": "lookup_hs_schedule",
+      "name": "Statutory HS 6-Digit Tariff & Port Clearance Lookup",
+      "description": "Returns SHA-256-pinned MFN duty rates, Section 301/battery surcharges, de-minimis caps, and port demurrage windows."
+    },
+    {
+      "id": "check_fta_rule",
+      "name": "FTA Product-Specific Origin Rule Verifier",
+      "description": "Quotes verbatim USMCA, EU-UK TCA, and CPTPP Build-Down and Net-Cost RVC thresholds across ActionBridge and /mcp."
+    }
+  ]
+}

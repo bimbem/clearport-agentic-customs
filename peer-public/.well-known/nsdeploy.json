@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "tariff_beacon",
+      "front_man": "tariff_beacon_desk",
+      "aliases": [
+        "tariff_beacon",
+        "tariff_beacon_desk"
+      ],
+      "url": "tariff_beacon"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

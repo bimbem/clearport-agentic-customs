@@ -1,0 +1,8 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "clearport_desk",
+  "front_man": "clearport_concierge",
+  "available": true,
+  "endpoint": "/mcp",
+  "reason": "Public read-only Streamable HTTP MCP 2025-06-18 endpoint for anonymized landed-duty simulations."
+}

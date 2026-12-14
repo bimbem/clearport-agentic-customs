@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "clearport_desk": {
+      "tariff_beacon": "https://tariffbeacon-rules-peer.pinnaclefi-app.workers.dev/tariff_beacon"
+    }
+  }
+}

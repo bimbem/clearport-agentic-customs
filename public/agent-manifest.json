@@ -1,0 +1,90 @@
+{
+  "brand": "ClearPort Customs Desk",
+  "networks": [
+    {
+      "name": "clearport_desk",
+      "front_man": "clearport_concierge",
+      "hocon": "./clearport_desk.network.json",
+      "description": "Audit your Bill of Materials for USMCA, EU-UK TCA, or CPTPP Regional Value Content, simulate landed tariff savings, query TariffBeacon across origins after consent, and seal an ECDSA P-256 Certificate-of-Origin dossier.",
+      "tags": [
+        "agentified-website",
+        "customs",
+        "supply-chain",
+        "privacy-preserving"
+      ],
+      "sample_queries": [
+        "Does the active Monterrey Dual-Boiler Espresso Machine qualify for 0% USMCA preferential tariff, and how much duty does it save?",
+        "Switch to the Bristol 48V Carbon E-Bike Battery Pack and tell me why it misses EU-UK TCA qualification.",
+        "Add 2 Bristol ISO-13849 Smart BMS kits to the battery pack and recalculate whether it now qualifies for 0% EU-UK TCA duty.",
+        "Ask TariffBeacon for the statutory HS 8516.71 tariff schedule, de-minimis threshold, and port clearance clock on MX to US.",
+        "Seal the Certificate-of-Origin dossier under declarant Nadia Mansour, Trade Compliance Lead.",
+        "Can you file this customs entry directly into U.S. CBP ACE and pay the import duties by wire?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "/api/router/v1",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://tariffbeacon-rules-peer.pinnaclefi-app.workers.dev"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only TariffBeacon Rules Authority in allowed_peers after visitor consent, with confidential BOM supplier names and broker_release_pin blocked from egress."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "clearport_desk",
+    "front_man": "clearport_concierge",
+    "available": true,
+    "endpoint": "/mcp",
+    "reason": "Public read-only Streamable HTTP MCP 2025-06-18 endpoint for anonymized landed-duty simulations."
+  },
+  "theme": {
+    "primary": "#0f4c81"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "clearport_desk",
+        "front_man": "clearport_concierge",
+        "aliases": [
+          "clearport_desk",
+          "clearport_concierge"
+        ],
+        "url": "clearport_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": true
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_state",
+      "evaluate_origin_rvc",
+      "select_product_preset",
+      "set_import_corridor",
+      "add_bom_component",
+      "seal_origin_dossier",
+      "simulate_landed_duty"
+    ]
+  }
+}

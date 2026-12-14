@@ -1,0 +1,26 @@
+{
+  "name": "ClearPort Customs Desk",
+  "description": "Privacy-first Open Agentic Web (MVP Profile 0.3) cross-border landed-cost, FTA Regional Value Content (RVC), and ECDSA P-256 Certificate-of-Origin workbench.",
+  "url": "https://clearport-customs-desk.pinnaclefi-app.workers.dev/",
+  "version": "1.0.0",
+  "protocolVersion": "0.3.0",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false,
+    "stateTransitionHistory": true
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/markdown", "application/json"],
+  "skills": [
+    {
+      "id": "evaluate_fta_origin_rvc",
+      "name": "FTA Regional Value Content & Tariff-Shift Audit",
+      "description": "Evaluates USMCA, EU-UK TCA, and CPTPP Build-Down and Net-Cost RVC qualification in the visitor's browser without exposing BOM supplier secrets."
+    },
+    {
+      "id": "simulate_landed_duty",
+      "name": "CIF Landed-Cost & Tariff Waterfall Simulation",
+      "description": "Computes MFN vs preferential tariff duties, MPF/HMF customs fees, and total landed cost; shared across origins via ActionBridge and /mcp."
+    }
+  ]
+}

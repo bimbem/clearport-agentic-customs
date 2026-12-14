@@ -1,0 +1,88 @@
+{
+  "brand": "TariffBeacon Rules Authority",
+  "networks": [
+    {
+      "name": "tariff_beacon",
+      "front_man": "tariff_beacon_desk",
+      "hocon": "./tariff_beacon.network.json",
+      "description": "Look up statutory HS 6-digit MFN and Section 301 tariffs, quote verbatim USMCA, EU-UK TCA, and CPTPP Rules-of-Origin thresholds, simulate CIF landed duties via ClearPort Customs Desk after consent, or reserve an Advance Tariff Ruling docket.",
+      "tags": [
+        "agentified-website",
+        "tariff-schedule",
+        "rules-of-origin",
+        "verification-peer"
+      ],
+      "sample_queries": [
+        "What is the statutory US MFN tariff, Section 301 surcharge, de-minimis cap, and USMCA RVC threshold for HS 8516.71?",
+        "Switch the schedule explorer to HS 8507.60 in the EU market and check the EU-UK TCA electric accumulator origin rule.",
+        "Ask ClearPort Customs Desk to simulate the CIF landed duty waterfall for HS 8516.71 on MX-US-USMCA at $35,150 CIF and 74% Build-Down RVC.",
+        "Reserve an Advance Tariff Ruling docket for HS 8516.71 at US-CBP-NIS under Monterrey Roasters Co., compliance@monterreyroasters.example.",
+        "Can you inspect an importer's private supplier invoices or collect customs duty payments here?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "/api/router/v1",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://clearport-customs-desk.pinnaclefi-app.workers.dev"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only ClearPort Customs Desk in allowed_peers after visitor consent, and shares public statutory HS tariff reads via ActionBridge and /mcp."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "tariff_beacon",
+    "front_man": "tariff_beacon_desk",
+    "available": true,
+    "endpoint": "/mcp",
+    "reason": "Public read-only Streamable HTTP MCP 2025-06-18 endpoint for statutory HS tariff schedules and FTA origin rules."
+  },
+  "theme": {
+    "primary": "#0b5d46"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "tariff_beacon",
+        "front_man": "tariff_beacon_desk",
+        "aliases": [
+          "tariff_beacon",
+          "tariff_beacon_desk"
+        ],
+        "url": "tariff_beacon"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": true
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_schedule_state",
+      "lookup_hs_schedule",
+      "check_fta_rule",
+      "select_hs_heading",
+      "register_ruling_request",
+      "book_advance_ruling"
+    ]
+  }
+}

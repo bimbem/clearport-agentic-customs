@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tariffbeacon-rules-peer",
+  "main": "src/worker.ts",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./peer-public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/agent-manifest.json",
+      "/tariff_beacon.network.json",
+      "/links.json",
+      "/agent-mcp.json",
+      "/.well-known/*",
+      "/runtime/sandbox-worker.js",
+      "/bridge/*",
+      "/api/*",
+      "/mcp"
+    ]
+  },
+  "vars": {
+    "SITE_ROLE": "peer",
+    "NETWORK_FILE": "/tariff_beacon.network.json"
+  }
+}

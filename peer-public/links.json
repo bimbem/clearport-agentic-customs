@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "tariff_beacon": {
+      "clearport_desk": "https://clearport-customs-desk.pinnaclefi-app.workers.dev/clearport_desk"
+    }
+  }
+}

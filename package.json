@@ -1,0 +1,17 @@
+{
+  "name": "clearport-agentic-customs",
+  "version": "1.0.0",
+  "description": "Two-origin Open Agentic Web (MVP Profile 0.3) cross-border landed-cost, FTA Regional Value Content (RVC), and statutory HS tariff verification mesh running 100% in the visitor's browser.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "scripts": {
+    "start": "node src/dev-server.ts",
+    "test": "node --test \"public/tests/*.test.mjs\" \"peer-public/tests/*.test.mjs\" \"tests/*.test.ts\"",
+    "deploy:primary": "npx wrangler deploy --config wrangler.jsonc",
+    "deploy:peer": "npx wrangler deploy --config wrangler.peer.jsonc",
+    "dry-run": "npx wrangler deploy --dry-run --config wrangler.jsonc && npx wrangler deploy --dry-run --config wrangler.peer.jsonc"
+  }
+}

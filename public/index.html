@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClearPort Customs Desk — Open Agentic Web Origin &amp; Landed-Cost Workbench</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/clearport-app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <h1>ClearPort Customs Desk</h1>
+        <p>Browser-Local FTA Rules-of-Origin (RVC), Landed-Cost Waterfall &amp; ECDSA P-256 Origin Dossier Workbench</p>
+      </div>
+      <nav class="badge-strip" aria-label="Protocol and peer links">
+        <span class="pill">Open Agentic Web MVP 0.3</span>
+        <span class="pill">State <strong id="workbench-version">v1</strong></span>
+        <a class="pill" href="agent-manifest.json">agent-manifest.json</a>
+        <a class="pill" href="clearport_desk.network.json">clearport_desk.network.json</a>
+        <a class="pill" id="partner-tariffbeacon-link" href="https://tariffbeacon-rules-peer.pinnaclefi-app.workers.dev/" target="_blank" rel="noopener">Peer: TariffBeacon Rules Authority ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card verdict-banner" aria-label="Active shipment summary">
+      <div>
+        <strong id="active-product-title">Monterrey Dual-Boiler Espresso Machine (CP-ESP-8516)</strong>
+        <span class="muted-line"> · <span id="active-hs-badge">HS 8516.71</span> · <span id="active-corridor-badge">Mexico → United States (USMCA)</span></span>
+        <p id="qualification-basis-text" class="muted-line" style="margin:4px 0 0;">Evaluating FTA Regional Value Content…</p>
+      </div>
+      <div id="origin-verdict-pill" data-qualified="true">QUALIFIES · 0% USMCA Preferential Tariff</div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Key landed-cost metrics">
+      <div class="card">
+        <div class="kpi-label">Build-Down RVC %</div>
+        <div class="kpi-value" id="rvc-builddown-value">74.12%</div>
+        <div class="kpi-sub" id="rvc-threshold-note">Build-Down threshold: 60%</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">FTA Tariff Savings</div>
+        <div class="kpi-value" id="duty-savings-value">$6,573.05</div>
+        <div class="kpi-sub">Avoided MFN + Section 301 duty</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Applied Import Duty</div>
+        <div class="kpi-value" id="applied-duty-value">$0.00 (0%)</div>
+        <div class="kpi-sub">After deterministic RVC check</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Total Landed (Ex-VAT)</div>
+        <div class="kpi-value" id="landed-total-value">$35,315.70</div>
+        <div class="kpi-sub">CIF + applied duty + MPF/HMF</div>
+      </div>
+    </section>
+
+    <div class="workbench-grid">
+      <section class="card" aria-labelledby="bom-heading">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <h3 id="bom-heading">1. Shipment &amp; Bill of Materials (Browser-Local)</h3>
+          <span class="muted-line" id="bom-count-badge">5 BOM lines</span>
+        </div>
+
+        <div class="controls-row">
+          <div class="field-group">
+            <label for="preset-select">Product Assembly Preset</label>
+            <select id="preset-select"></select>
+          </div>
+          <div class="field-group">
+            <label for="corridor-select">Import Trade Corridor</label>
+            <select id="corridor-select"></select>
+          </div>
+          <div class="field-group">
+            <label for="units-input">Shipment Units</label>
+            <input id="units-input" type="number" min="1" max="5000" value="50">
+          </div>
+        </div>
+
+        <table class="bom-table" aria-label="Bill of Materials">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>HS6</th>
+              <th>Origin</th>
+              <th>Qty</th>
+              <th>Line USD</th>
+              <th>FTA Status</th>
+            </tr>
+          </thead>
+          <tbody id="bom-tbody"></tbody>
+        </table>
+
+        <form id="add-component-form" class="inline-form">
+          <div class="field-group" style="flex:1 1 260px;">
+            <label for="component-select">Add Verified BOM Sub-Assembly</label>
+            <select id="component-select"></select>
+          </div>
+          <div class="field-group" style="width:92px;">
+            <label for="component-qty">Qty / Unit</label>
+            <input id="component-qty" type="number" min="1" max="25" value="1">
+          </div>
+          <button type="submit" class="btn-primary">Add to BOM</button>
+        </form>
+        <p id="bom-feedback" class="muted-line" role="status"></p>
+      </section>
+
+      <div>
+        <section class="card" aria-labelledby="visual-heading">
+          <h3 id="visual-heading">2. Live RVC &amp; Landed-Duty Waterfall</h3>
+          <div id="rvc-waterfall-visual"></div>
+
+          <div class="card vault-card" aria-labelledby="vault-heading">
+            <h3 id="vault-heading">Browser-Only Trade-Secret &amp; sly_data Vault</h3>
+            <p class="muted-line" style="margin:0 0 6px;">Kept strictly in tab memory. Redacted from LLM tool receipts and blocked from cross-origin peer requests:</p>
+            <ul id="vault-supplier-list" class="vault-list"></ul>
+            <p id="egress-firewall-status" class="muted-line" style="margin:6px 0 0;">Active PII &amp; Supplier Egress Guard: 0 bytes sent to external origins without visitor Consent Card.</p>
+          </div>
+        </section>
+
+        <section class="card" style="margin-top:16px;" aria-labelledby="dossier-heading">
+          <h3 id="dossier-heading">3. ECDSA P-256 + SHA-256 Origin Dossier Ledger</h3>
+          <form id="manual-seal-form" class="inline-form">
+            <div class="field-group" style="flex:1 1 160px;">
+              <label for="declarant-name">Declarant Name</label>
+              <input id="declarant-name" type="text" placeholder="Nadia Mansour" value="Nadia Mansour" maxlength="80" required>
+            </div>
+            <div class="field-group" style="flex:1 1 160px;">
+              <label for="declarant-role">Compliance Role</label>
+              <input id="declarant-role" type="text" placeholder="Trade Compliance Lead" value="Trade Compliance Lead" maxlength="80" required>
+            </div>
+            <button type="submit" class="btn-primary">Seal Dossier</button>
+          </form>
+          <p id="seal-feedback" class="muted-line" role="status"></p>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <button type="button" id="verify-dossier-btn" class="btn-outline">Verify ECDSA Signature</button>
+            <button type="button" id="tamper-dossier-btn" class="btn-outline">Simulate 1-Byte Tamper</button>
+          </div>
+          <p id="crypto-verify-status" class="muted-line" role="status"></p>
+          <div id="sealed-dossiers-list"></div>
+        </section>
+      </div>
+    </div>
+
+    <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading" style="margin:0 0 6px;">Ask ClearPort Customs Desk (3-Agent Neuro SAN Browser Runtime)</h2>
+      <p style="margin:0 0 6px;">Audit Regional Value Content, test BOM localization fixes, query <strong>TariffBeacon Rules Authority</strong> across origins after a Consent Card, or seal an ECDSA P-256 origin dossier.</p>
+      <p class="assistant-note muted-line" style="margin:0 0 10px;">Your messages and anonymized BOM figures go only to the active LLM router (zero-key site-funded router by default, or your own Mozilla Otari / OpenRouter / Gemini / OpenAI / Anthropic key in AI model settings below). Confidential supplier names and your private <code>broker_release_pin</code> stay in this browser tab, and you confirm every irreversible action and cross-origin peer contact before it runs.</p>
+
+      <div class="sample-chips" aria-label="One-click sample prompts">
+        <button type="button" class="chip-btn" data-sample-query="Does the active Monterrey Dual-Boiler Espresso Machine qualify for 0% USMCA preferential tariff, and how much duty does it save?">1. Audit USMCA Espresso RVC &amp; Savings</button>
+        <button type="button" class="chip-btn" data-sample-query="Switch to the Bristol 48V Carbon E-Bike Battery Pack and tell me why it misses EU-UK TCA qualification.">2. Inspect Non-Qualifying UK→EU Battery Pack</button>
+        <button type="button" class="chip-btn" data-sample-query="Add 2 Bristol ISO-13849 Smart BMS kits to the battery pack and recalculate whether it now qualifies for 0% EU-UK TCA duty.">3. Localize BOM (+2 UK BMS) to Qualify 0% Duty</button>
+        <button type="button" class="chip-btn" data-sample-query="Ask TariffBeacon for the statutory HS 8516.71 tariff schedule, de-minimis threshold, and port clearance clock on MX to US.">4. Cross-Origin Consent Card → TariffBeacon</button>
+        <button type="button" class="chip-btn" data-sample-query="Seal the Certificate-of-Origin dossier under declarant Nadia Mansour, Trade Compliance Lead.">5. Seal ECDSA P-256 Origin Dossier + sly_data PIN</button>
+      </div>
+
+      <p id="assistant-status" role="status" class="muted-line">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

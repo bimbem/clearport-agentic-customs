@@ -1,0 +1,13 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+dist/
+*.log
+*.mp4
+*.wav
+screenshots/
+videos/
+.DS_Store

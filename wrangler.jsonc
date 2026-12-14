@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "clearport-customs-desk",
+  "main": "src/worker.ts",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/agent-manifest.json",
+      "/clearport_desk.network.json",
+      "/links.json",
+      "/agent-mcp.json",
+      "/.well-known/*",
+      "/runtime/sandbox-worker.js",
+      "/bridge/*",
+      "/api/*",
+      "/mcp"
+    ]
+  },
+  "vars": {
+    "SITE_ROLE": "primary",
+    "NETWORK_FILE": "/clearport_desk.network.json"
+  }
+}

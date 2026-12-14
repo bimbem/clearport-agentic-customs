@@ -1,0 +1,8 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "tariff_beacon",
+  "front_man": "tariff_beacon_desk",
+  "available": true,
+  "endpoint": "/mcp",
+  "reason": "Public read-only Streamable HTTP MCP 2025-06-18 endpoint for statutory HS tariff schedules and FTA origin rules."
+}
