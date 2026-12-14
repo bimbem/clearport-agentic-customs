@@ -7,6 +7,8 @@
     "directory": "./peer-public",
     "binding": "ASSETS",
     "run_worker_first": [
+      "/tariff_beacon",
+      "/tariff_beacon/",
       "/agent-manifest.json",
       "/tariff_beacon.network.json",
       "/links.json",

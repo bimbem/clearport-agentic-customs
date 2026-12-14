@@ -71,7 +71,15 @@ export default {
     const clientIp = request.headers.get("cf-connecting-ip") || "127.0.0.1";
     const origin = request.headers.get("origin");
 
-    // 1. Health endpoint
+    // 1. Friendly browser redirect if a visitor opens the virtual network URL (/clearport_desk or /tariff_beacon) directly
+    if (
+      (role === "primary" && (pathname === "/clearport_desk" || pathname === "/clearport_desk/")) ||
+      (role === "peer" && (pathname === "/tariff_beacon" || pathname === "/tariff_beacon/"))
+    ) {
+      return Response.redirect(`${url.origin}/`, 302);
+    }
+
+    // 2. Health endpoint
     if (pathname === "/api/health") {
       return new Response(
         JSON.stringify({
